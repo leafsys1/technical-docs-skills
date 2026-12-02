@@ -1,6 +1,6 @@
 # 中文专业技术文档技能
 
-这组 Agent Skills 用于编写和审查专业中文技术文档，适用于模型部署手册、测试手册、运维操作规程和最佳实践指南。重点是可追溯的事实、可执行的步骤、明确的验收条件和复现边界。
+写作与审查技能当前版本为 **2.0.1**。AI 基础设施文档使用 11 类 V2.0 固定模板，默认生成 Markdown，也可交付 Word 或 HTML。各类型的底稿、填写案例和通用规范见[模板目录](professional-technical-docs/references/document-types.md)。
 
 ## 技能
 
@@ -22,10 +22,10 @@ cp -R professional-technical-docs technical-docs-review "$HOME/.agents/skills/"
 
 ## 离线检查
 
-写作技能自带的检查脚本只检查 Markdown 结构和部分工件引用，不执行文档中的命令，也不能替代事实核对、渲染检查或实际复现：
+在仓库根目录执行以下命令。将 06 换为实际类型编号，将路径换为成稿路径。固定大纲检查支持 Markdown、Word 和 HTML；检查 Markdown 需要 Python 包 `markdown-it-py`。各类可精简的缺项及写后复核要求见[缺项在成稿中的写法](professional-technical-docs/references/field-coverage.md)。
 
 ```bash
-python3 professional-technical-docs/scripts/check_manual.py --help
+python3 professional-technical-docs/scripts/check_v2.py 06 path/to/report.md
 python3 professional-technical-docs/scripts/check_manual.py path/to/manual.md --json
 ```
 

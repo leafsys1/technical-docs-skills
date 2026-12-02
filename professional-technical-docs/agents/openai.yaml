@@ -1,4 +1,4 @@
 interface:
   display_name: "专业技术文档"
-  short_description: "面向部署手册、测试手册和最佳实践，编写事实可靠、步骤完整且可复核的专业中文技术文档"
-  default_prompt: "使用 $professional-technical-docs 根据现有代码、配置和验证记录编写可复现的专业技术手册。"
+  short_description: "按 V2.0 十一类固定模板编写中文技术文档，支持 Markdown、Word 和 HTML"
+  default_prompt: "使用 $professional-technical-docs 从 V2.0 对应类型底稿填写技术文档，按固定大纲与字段复核后交付。"
