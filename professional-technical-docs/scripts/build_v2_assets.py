@@ -104,7 +104,7 @@ def html_template(blocks):
     return "\n".join(parts) + "\n</main></body></html>\n"
 
 
-def word_template(source, number, title, destination):
+def word_template(source, number, title, opening, destination):
     # Keep the approved table geometry, heading styles and page setup intact.
     doc = Document(source)
     body = doc.element.body
@@ -128,6 +128,7 @@ def word_template(source, number, title, destination):
     body.clear_content()
     # Use a document title at the front, independent of the manual's chapter breaks.
     doc.add_paragraph(title, style="Title")
+    doc.add_paragraph(opening)
     for node in front + selected[1:]:
         body.insert_element_before(node, "w:sectPr")
     for sec in doc.sections:
@@ -153,6 +154,9 @@ def main():
     spec = read_sections(source)
     examples = read_sections(SOURCES / "examples.docx")
     common = spec["使用说明与编写规范"]
+    selection_table = next(rows for kind, rows in common
+                           if kind == "table" and rows[0][:2] == ["类型", "必须回答的问题"])
+    questions = {name: question for name, question, _ in selection_table[1:]}
     write_text(GUIDES / "common.md", markdown([("h1", "使用说明与编写规范")] + common))
     front = []
     for i, (kind, value) in enumerate(common):
@@ -164,10 +168,11 @@ def main():
         if not re.match(r"^(0[1-9]|1[01]) ", title):
             continue
         number = title[:2]
-        standalone = [("h1", title)] + front + blocks
+        opening = f"【首页导语可选。{questions[title]}用本项目的结论、动作或适用条件直接回答。标题或首页摘要已答清时删去此提示。】"
+        standalone = [("h1", title), ("p", opening)] + front + blocks
         write_text(TEMPLATES / f"{number}.md", markdown(standalone))
         write_text(TEMPLATES / f"{number}.html", html_template(standalone))
-        word_template(source, number, title, TEMPLATES / f"{number}.docx")
+        word_template(source, number, title, opening, TEMPLATES / f"{number}.docx")
     for title, blocks in examples.items():
         if re.match(r"^\d{2} ", title):
             name = title[:2]

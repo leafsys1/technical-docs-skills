@@ -8,6 +8,8 @@ import sys
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
+from version_evidence import version_issues
+
 BASE = Path(__file__).resolve().parents[1] / "assets/templates/v2"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 CAPTION = re.compile(r"^表\s*(\d{1,2}-\d+)\s+(.+)")
@@ -18,13 +20,13 @@ HEADING = re.compile(r"h([1-6])$")
 SCOPE_STATUS = {
     "04-3": ("不适用",), "04-4": ("不适用",), "04-5": ("不适用",), "04-6": ("不适用",),
     "10-4": ("无需操作", "无须操作", "不适用"),
-    "11-6": ("不适用",), "11-9": ("未采集",), "11-10": ("不适用", "未采集"),
+    "11-6": ("不适用",), "11-9": ("未采集", "未提供"), "11-10": ("不适用", "未采集", "未提供"),
     "11-13": ("不适用",),
 }
 TABLE_NOTE = re.compile(r"[（(](表\s*\d{1,2}-\d+(?:\s*[、，,]\s*表\s*\d{1,2}-\d+)*)[）)]\s*[。.]?$")
-UNCERTAIN_STATUS = re.compile(r"(?:是否|并非|不一定|可能|不能视为|不代表)\s*(?:不适用|未采集|无[需须]操作)"
-                              r"|(?:不适用|未采集|无[需须]操作)(?:与否|吗|[，、 ]*(?:尚|仍)?待确认)")
-BARE_STATUS = re.compile(r"(?:本(?:章|节|项|表|轮|次)|以上|均|全部|资料|数据|信息|"
+UNCERTAIN_STATUS = re.compile(r"(?:是否|并非|不一定|可能|不能视为|不代表)\s*(?:不适用|未采集|未提供|无[需须]操作)"
+                              r"|(?:不适用|未采集|未提供|无[需须]操作)(?:与否|吗|[，、 ]*(?:尚|仍)?待确认)")
+BARE_STATUS = re.compile(r"(?:本(?:章|节|项|表|轮|次)|以上|均|全部|原件|材料|资料|数据|信息|"
                          r"缺失|待补全?|未提供|未记录|未采集|待核实|未执行|未测量?|未知|暂无|不适用|无须操作|无需操作|"
                          r"N/A|TBD|[\s/、，,：:。.;；—–-])+", re.I)
 
@@ -192,7 +194,7 @@ def outline(blocks, level=2, allowed_sections=None):
     return chapters, prose, tables
 
 
-def check(number, path, layout_only):
+def check(number, path, layout_only, evidence_root=None):
     reference = read_blocks(BASE / (number + ".html"))
     first = next(value for kind, value in reference if kind == "h2")
     expected, ref_prose, ref_tables = outline(reference)
@@ -269,6 +271,7 @@ def check(number, path, layout_only):
         if sequence != group * sequence.count(group[0]):
             errors.append("每个用例或轮次必须成套填写：" + "、".join(group))
     if not layout_only:
+        errors.extend(version_issues(blocks, path, evidence_root))
         slots = {s for kind, val in reference for s in SLOT.findall(str(val))}
         for kind, val in blocks:
             unfilled = slots.intersection(SLOT.findall(str(val)))
@@ -289,9 +292,10 @@ def main():
     parser.add_argument("type_id", choices=[f"{i:02}" for i in range(1,12)])
     parser.add_argument("file", type=Path)
     parser.add_argument("--layout-only", action="store_true", help="校验空白底稿结构，忽略填写状态")
+    parser.add_argument("--evidence-root", type=Path, help="NPU 驱动、固件版本引用的已核对原件目录")
     args = parser.parse_args()
     try:
-        errors = check(args.type_id, args.file, args.layout_only)
+        errors = check(args.type_id, args.file, args.layout_only, args.evidence_root)
     except (OSError, ValueError, KeyError, BadZipFile, ET.ParseError, ImportError) as exc:
         print(f"未完成结构检查：{exc}", file=sys.stderr)
         return 2

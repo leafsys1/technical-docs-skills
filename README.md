@@ -1,6 +1,6 @@
 # 中文专业技术文档技能
 
-写作与审查技能当前版本为 **2.0.1**。AI 基础设施文档使用 11 类 V2.0 固定模板，默认生成 Markdown，也可交付 Word 或 HTML。各类型的底稿、填写案例和通用规范见[模板目录](professional-technical-docs/references/document-types.md)。
+写作与审查技能当前版本为 **2.0.3**。AI 基础设施文档使用 11 类 V2.0 固定模板，默认生成 Markdown，也可交付 Word 或 HTML。先根据用户要作的判断选型，同一份性能记录可用于验收、知识问答或调优复盘。各类型的正文重点、底稿和填写案例见[模板目录](professional-technical-docs/references/document-types.md)。
 
 ## 技能
 
@@ -28,6 +28,8 @@ cp -R professional-technical-docs technical-docs-review "$HOME/.agents/skills/"
 python3 professional-technical-docs/scripts/check_v2.py 06 path/to/report.md
 python3 professional-technical-docs/scripts/check_manual.py path/to/manual.md --json
 ```
+
+成稿包含实际 NPU 驱动或固件版本时，给每个值附原件行号或 JSON 字段，运行固定大纲检查时传入 `--evidence-root 原件目录`。镜像、软件包、补丁和运行记录的区别见[字段与原件的对应关系](professional-technical-docs/references/field-evidence.md)。
 
 ## 参考来源
 

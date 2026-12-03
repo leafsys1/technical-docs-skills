@@ -44,6 +44,15 @@ class ScopeNotes(unittest.TestCase):
                 bad = replace_table(html, tid, f"<p>运行记录未采集（表 {tid}）。</p>")
                 self.assertTrue(self.audit("11", bad))
 
+    def test_missing_source_is_distinct_from_a_measurement_not_taken(self):
+        base = (BASE / "11.html").read_text(encoding="utf-8")
+        def with_note(text):
+            note = f"<p>{text}（表 11-9、表 11-10）。</p>"
+            return replace_table(replace_table(base, "11-9", note), "11-10", "")
+        self.assertFalse(self.audit("11", with_note("原件未提供阶段耗时和算子事件，只能判断端到端变化")))
+        for text in ("材料未提供", "可能未提供阶段耗时", "尚不清楚是否未提供采样文件"):
+            self.assertTrue(self.audit("11", with_note(text)))
+
     def test_unchanged_labels_cannot_mask_an_empty_results_column(self):
         source = [["对象", "必须记录的信息", "实测"], ["主机", "型号、核心数", "【填写】"]]
         empty = [source[0], ["主机", "型号、核心数", "缺失"]]

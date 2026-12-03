@@ -1,4 +1,4 @@
 interface:
   display_name: "专业技术文档"
   short_description: "按 V2.0 十一类固定模板编写中文技术文档，支持 Markdown、Word 和 HTML"
-  default_prompt: "使用 $professional-technical-docs 从 V2.0 对应类型底稿填写技术文档，按固定大纲与字段复核后交付。"
+  default_prompt: "使用 $professional-technical-docs 根据读者的目的和材料选择 V2.0 类型，编写文档并复核事实与重点。"
